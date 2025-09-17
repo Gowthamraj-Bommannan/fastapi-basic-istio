@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-api
+  labels:
+    app: user-api
+    version: v1
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: user-api
+      version: v1
+  template:
+    metadata:
+      labels:
+        app: user-api
+        version: v1
+      annotations:
+        sidecar.istio.io/inject: "true"
+        # sidecar.istio.io/proxyCPU: "100m"
+        # sidecar.istio.io/proxyMemory: "128Mi"
+        sidecar.istio.io/rewriteAppHTTPProbers: "true"
+    spec:
+      containers:
+      - name: user-api
+        image: gowthamrajbommannan/istio:v1.0
+        ports:
+        - containerPort: 8000
+          name: http
+        env:
+        - name: DATABASE_URL
+          value: "postgresql+psycopg://gowthamraj:root@postgres-service:5432/sample"
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
